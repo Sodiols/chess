@@ -1,11 +1,14 @@
 import Link from "next/link";
 import clsx from "clsx";
+import { PIECE_GEOMETRY, PIECE_VIEWBOX } from "@/lib/pieces";
+import type { PieceSymbol } from "@/types";
 
 interface ModeCard {
   id: string;
   title: string;
   description: string;
   where: "Online" | "Offline";
+  glyph: PieceSymbol;
   actions: { label: string; href: string; primary?: boolean }[];
 }
 
@@ -15,6 +18,7 @@ const CARDS: ModeCard[] = [
     title: "Play Online",
     description: "Get matched with a live opponent at the time control you choose.",
     where: "Online",
+    glyph: "n",
     actions: [{ label: "Find Opponent", href: "/play/online", primary: true }],
   },
   {
@@ -22,6 +26,7 @@ const CARDS: ModeCard[] = [
     title: "Private Match",
     description: "Open a room with a code and password, or join a friend's.",
     where: "Online",
+    glyph: "r",
     actions: [
       { label: "Create Room", href: "/play/rooms#create-heading", primary: true },
       { label: "Join Room", href: "/play/rooms#join-heading" },
@@ -32,6 +37,7 @@ const CARDS: ModeCard[] = [
     title: "Play Computer",
     description: "Three strengths, from friendly to sharp. Runs on this device.",
     where: "Offline",
+    glyph: "k",
     actions: [{ label: "Play Computer", href: "/play/computer", primary: true }],
   },
   {
@@ -39,26 +45,47 @@ const CARDS: ModeCard[] = [
     title: "Local 1v1",
     description: "Two players, one board, passed across the table.",
     where: "Offline",
+    glyph: "p",
     actions: [{ label: "Start Local Game", href: "/play/local", primary: true }],
   },
 ];
 
-/** The four ways to play, as one list. Pure links, so it renders on the server. */
+/** The four ways to play, as game-menu tiles. Pure links, so it renders on the server. */
 export function ModeCards({ heading: Heading = "h2" }: { heading?: "h2" | "h3" }) {
   return (
-    <ul className="grid gap-1.5">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {CARDS.map((card) => (
         <li key={card.id} className="reveal">
-          <article className="grid grid-cols-1 items-center gap-x-4 gap-y-4 rounded-lg bg-raised px-4 py-5 transition-colors duration-200 hover:bg-[#262522] sm:px-6 xl:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-3">
-                <Heading className="text-xl leading-tight sm:text-2xl font-bold">{card.title}</Heading>
-                <span className="text-sm text-faint">{card.where}</span>
+          <article className="game-tile group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-5 sm:p-6">
+            <span aria-hidden className="game-tile-glow" />
+            <div className="relative flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <span className="block text-[0.6875rem] font-bold tracking-[0.16em] text-faint uppercase">
+                  {card.where}
+                </span>
+                <Heading className="mt-1.5 text-2xl leading-tight font-extrabold">
+                  {card.title}
+                </Heading>
               </div>
-              <p className="mt-1.5 text-base leading-snug text-muted">{card.description}</p>
+              <span
+                aria-hidden
+                className="block size-14 shrink-0 text-accent transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
+              >
+                <svg viewBox={PIECE_VIEWBOX} className="size-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.5)]">
+                  <g fill="currentColor">
+                    {PIECE_GEOMETRY[card.glyph].body.map((d, index) => (
+                      <path key={index} d={d} />
+                    ))}
+                  </g>
+                </svg>
+              </span>
             </div>
 
-            <div className="flex flex-wrap gap-2 xl:justify-end">
+            <p className="relative mt-4 text-[0.9375rem] leading-snug text-muted">
+              {card.description}
+            </p>
+
+            <div className="relative mt-auto flex flex-wrap gap-2 pt-6">
               {card.actions.map((action) => (
                 <Link
                   key={action.label}
@@ -67,7 +94,7 @@ export function ModeCards({ heading: Heading = "h2" }: { heading?: "h2" | "h3" }
                     "press inline-flex h-11 items-center rounded-md px-5 text-sm whitespace-nowrap",
                     action.primary
                       ? "bg-accent font-bold text-[#1f170a] hover:bg-[#e2b970]"
-                      : "bg-[#2c2b28] font-semibold text-ink hover:bg-[#363531]",
+                      : "border border-line-strong font-semibold text-ink hover:border-accent hover:text-accent",
                   )}
                 >
                   {action.label}

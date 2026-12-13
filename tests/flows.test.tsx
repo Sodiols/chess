@@ -167,7 +167,8 @@ describe("ChessGame — board and assistance", () => {
     fireEvent.click(square(/White pawn on e2/));
 
     expect(square(/e4.*legal move/)).toBeTruthy();
-    expect(screen.getByText(/Pawn on e2: 2 legal moves/)).toBeTruthy();
+    expect(screen.getByText(/2 legal moves on e2/)).toBeTruthy();
+    expect(screen.queryByText(/Pawn on e2/)).toBeNull();
   });
 
   it("marks legal destinations in Medium mode but gives no coaching", () => {

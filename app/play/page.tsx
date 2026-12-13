@@ -26,29 +26,55 @@ export default async function PlayPage({
   return (
     <>
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-[92rem] gap-x-16 gap-y-12 px-4 pt-10 pb-24 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:px-8">
-        <div>
-          <h1 className="animate-enter text-[2.5rem] leading-[1] font-extrabold sm:text-[3.5rem]">
-            How do you want to play?
-          </h1>
-          <p className="mt-5 max-w-[28rem] animate-enter text-lg leading-relaxed text-muted" style={{ animationDelay: "60ms" }}>
-            Online modes connect you with real players. Offline modes run entirely on this
-            device, with no account.
-          </p>
-          <div className="mt-12 hidden animate-enter lg:block" style={{ animationDelay: "160ms" }}>
-            <ShowcaseBoard opening={OPENINGS.queensGambit} className="max-w-[30rem]" />
-          </div>
-        </div>
+      <main id="main-content" tabIndex={-1}>
+        {/* The lobby: the same arena light as the homepage. */}
+        <section className="arena relative overflow-hidden border-b border-line">
+          <div aria-hidden className="arena-grid pointer-events-none absolute inset-0 opacity-70" />
+          <div className="relative mx-auto grid max-w-[92rem] items-center gap-10 px-4 pt-10 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-14 lg:px-8 lg:pt-14 lg:pb-16">
+            <div>
+              <p className="inline-flex items-center gap-2.5 rounded-full border border-accent/30 bg-accent-soft/50 px-3.5 py-1.5 text-[0.75rem] font-bold tracking-[0.14em] text-accent uppercase">
+                <span aria-hidden className="live-dot" />
+                Pick a mode
+              </p>
+              <h1 className="mt-6 text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[0.98] font-extrabold tracking-[-0.04em]">
+                How do you want to play?
+              </h1>
+              <p className="mt-5 max-w-[30rem] text-lg leading-relaxed text-muted">
+                Online modes connect you with real players. Offline modes run entirely on
+                this device, with no account.
+              </p>
+              <p className="mt-6 text-[0.9375rem] text-muted">
+                New to chess?{" "}
+                <Link href="/how-to-play" className="font-semibold text-accent hover:underline">
+                  Learn the rules in five minutes
+                </Link>
+                .
+              </p>
+            </div>
 
-        <div className="animate-enter" style={{ animationDelay: "100ms" }}>
-          <ModeCards />
-          <p className="mt-8 text-[0.9375rem] text-muted">
-            New to chess?{" "}
-            <Link href="/how-to-play" className="font-semibold text-accent hover:underline inline-block py-2.5 -my-2.5">
-              Learn the rules in five minutes
-            </Link>
-          </p>
-        </div>
+            <div className="hidden lg:block">
+              <div className="screen-frame relative rounded-2xl border border-line bg-[#111110]/80 p-3">
+                <div className="mb-2 flex items-center justify-between px-1 text-[0.6875rem] font-bold tracking-[0.16em] uppercase">
+                  <span className="inline-flex items-center gap-2 text-accent">
+                    <span aria-hidden className="live-dot" />
+                    Live board
+                  </span>
+                  <span className="text-faint">Demo</span>
+                </div>
+                <ShowcaseBoard opening={OPENINGS.queensGambit} caption={false} className="mx-auto max-w-[30rem]" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="modes-heading" className="mx-auto max-w-[92rem] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <h2 id="modes-heading" className="sr-only">
+            Game modes
+          </h2>
+          <div className="mx-auto max-w-[64rem]">
+            <ModeCards />
+          </div>
+        </section>
       </main>
       <Footer />
     </>

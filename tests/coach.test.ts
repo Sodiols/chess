@@ -64,7 +64,7 @@ describe("getCoachMessage — check", () => {
 describe("getCoachMessage — selection", () => {
   it("counts legal moves for the selected piece", () => {
     const message = getCoachMessage(context(START, { selected: "e2" as Square }));
-    expect(message).toEqual({ tone: "guide", text: "Pawn on e2: 2 legal moves." });
+    expect(message).toEqual({ tone: "guide", text: "2 legal moves on e2." });
   });
 
   it("mentions castling when it is on offer", () => {

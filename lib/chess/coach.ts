@@ -91,7 +91,7 @@ export function getCoachMessage(context: CoachContext): CoachMessage {
 
     const moveCount = `${selectedMoves.length} legal move${selectedMoves.length > 1 ? "s" : ""}`;
     const suffix = extras.length > 0 ? ` — ${extras.join(", ")}` : "";
-    return { tone: "guide", text: `${name} on ${selected}: ${moveCount}${suffix}.` };
+    return { tone: "guide", text: `${moveCount} on ${selected}${suffix}.` };
   }
 
   return idle(position);

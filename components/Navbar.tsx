@@ -48,16 +48,21 @@ export function Navbar({ variant = "full" }: NavbarProps) {
         </Link>
 
         {full && (
-          <div className="flex flex-wrap items-center justify-end sm:gap-2">
+          <div className="hidden flex-wrap items-center justify-end sm:flex sm:gap-2">
             <NavLink href="/play" pathname={pathname}>Play</NavLink>
             <NavLink href="/leaderboard" pathname={pathname}>Leaderboard</NavLink>
-            <NavLink href="/spectate" pathname={pathname}>Spectate</NavLink>
-            <NavLink href="/friends" pathname={pathname}>Friends</NavLink>
+            <span className="hidden sm:inline-flex"><NavLink href="/spectate" pathname={pathname}>Spectate</NavLink></span>
+            <span className="hidden sm:inline-flex"><NavLink href="/friends" pathname={pathname}>Friends</NavLink></span>
             <span className="hidden xl:inline-flex"><NavLink href="/how-to-play" pathname={pathname}>How to Play</NavLink></span>
           </div>
         )}
 
-        <div className={clsx("flex min-w-0 items-center justify-end sm:gap-1", full && "col-span-2 max-lg:justify-between lg:col-span-1")}>
+        <div
+          className={clsx(
+            "flex min-w-0 items-center justify-end sm:gap-1",
+            full && "justify-between sm:col-span-2 sm:justify-between lg:col-span-1 lg:justify-end",
+          )}
+        >
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
