@@ -19,6 +19,7 @@ import { EngineCoach, EvalBar } from "./EngineCoach";
 import { GameControls } from "./GameControls";
 import { GameMenu } from "./GameMenu";
 import { GameResultDialog } from "./GameResultDialog";
+import { GameReview } from "./GameReview";
 import { GameStatus } from "./GameStatus";
 import { GameLayout } from "./GameLayout";
 import { MobileGameDrawer } from "./MobileGameDrawer";
@@ -26,7 +27,7 @@ import { PlayerPanel } from "./PlayerPanel";
 import { PromotionDialog } from "./PromotionDialog";
 import { SettingsDialog } from "./SettingsDialog";
 
-type Overlay = "none" | "menu" | "settings" | "details" | "resign" | "restart";
+type Overlay = "none" | "menu" | "settings" | "details" | "resign" | "restart" | "review";
 
 interface ChessGameProps {
   config: GameConfig;
@@ -293,8 +294,19 @@ export function ChessGame({
           onNewGame={onNewGame}
           onHome={onHome}
           onDismiss={() => setResultDismissed(true)}
+          onReview={() => {
+            setResultDismissed(true);
+            setOverlay("review");
+          }}
         />
       )}
+
+      <GameReview
+        open={overlay === "review"}
+        onClose={() => setOverlay("none")}
+        history={position.history}
+        players={config.players}
+      />
 
       {/* Dismissing the result lets both players study the final position; this
           brings it back. */}

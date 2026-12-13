@@ -5,9 +5,11 @@ import clsx from "clsx";
 import type { AssistanceConfig, Color, GameSettings, LegalMove, Square } from "@/types";
 import type { Position } from "@/lib/chess/engine";
 import type { PinInfo } from "@/lib/chess/analysis";
+import type { MoveRating } from "@/lib/review/classify";
 import type { Rejection } from "@/hooks/useChessGame";
 import { FILES, SQUARES, fileIndex, getBoardTheme, isLightSquare, rankIndex } from "@/constants/board";
 import { PIECE_NAMES } from "@/constants/game";
+import { MoveRatingBadge } from "@/components/game/MoveRatingBadge";
 import { ChessPiece } from "./ChessPiece";
 import { ChessSquare, type SquareMarks } from "./ChessSquare";
 
@@ -43,6 +45,8 @@ interface ChessBoardProps {
   intro?: boolean;
   /** Purely visual engine guidance drawn above the pieces; never affects input. */
   overlay?: BoardOverlay;
+  /** Review badge pinned to the corner of the square the move landed on. */
+  moveBadge?: { square: Square; rating: MoveRating; animate?: boolean };
 }
 
 export interface BoardOverlay {
@@ -66,6 +70,7 @@ export function ChessBoard({
   onClearSelection,
   intro = false,
   overlay,
+  moveBadge,
 }: ChessBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
@@ -371,6 +376,23 @@ export function ChessBoard({
               ))}
             </div>
             {overlay && <OverlayLayer overlay={overlay} lift={view3d} />}
+            {moveBadge && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute z-20 h-[12.5%] w-[12.5%]"
+                style={{
+                  left: `${fileIndex(moveBadge.square) * 12.5}%`,
+                  top: `${rankIndex(moveBadge.square) * 12.5}%`,
+                }}
+              >
+                <span
+                  className="absolute -top-[14%] -right-[14%] inline-flex"
+                  style={{ transform: flipped ? "rotate(180deg)" : undefined }}
+                >
+                  <MoveRatingBadge rating={moveBadge.rating} size="md" shine={moveBadge.animate} />
+                </span>
+              </span>
+            )}
           </div>
         </div>
       </div>

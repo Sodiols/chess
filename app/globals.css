@@ -35,6 +35,9 @@
   --animate-drop: drop 0.6s var(--ease-out-expo) backwards;
   --animate-sweep: sweep 3.4s ease-in-out infinite alternate;
   --animate-topple: topple 0.9s cubic-bezier(0.5, 0, 0.2, 1) 0.35s forwards;
+  --animate-badge-shine: badge-shine 1.8s ease-in-out infinite;
+  --animate-brilliant-pop: brilliant-pop 0.6s var(--ease-out-expo) both;
+  --animate-count-pop: count-pop 0.45s var(--ease-out-expo) both;
 }
 
 @keyframes slide-up {
@@ -151,6 +154,45 @@
 @keyframes topple {
   to {
     transform: rotate(-78deg) translateX(-8%);
+  }
+}
+
+/* A brilliant move's badge glows in a slow pulse. */
+@keyframes badge-shine {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(38, 194, 163, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 16px 3px rgba(38, 194, 163, 0.9);
+  }
+}
+
+/* The brilliant banner springs in. */
+@keyframes brilliant-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) rotate(-2deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Review counts land one by one. */
+@keyframes count-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
   }
 }
 

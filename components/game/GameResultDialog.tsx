@@ -18,6 +18,8 @@ interface GameResultDialogProps {
   onNewGame: () => void;
   onHome: () => void;
   onDismiss: () => void;
+  /** Opens the free after-game review. */
+  onReview?: () => void;
   /** Online games: rematch is a request the opponent must accept. */
   rematchLabel?: string;
   rematchDisabled?: boolean;
@@ -37,6 +39,7 @@ export function GameResultDialog({
   onNewGame,
   onHome,
   onDismiss,
+  onReview,
   rematchLabel = "Rematch",
   rematchDisabled = false,
   rematchNote = "Colours swap for the rematch.",
@@ -97,6 +100,11 @@ export function GameResultDialog({
       </p>}
 
       <div className="mt-5 space-y-2">
+        {onReview && (
+          <Button variant="secondary" size="lg" block onClick={onReview}>
+            Game review · free
+          </Button>
+        )}
         <Button
           variant="primary"
           size="lg"

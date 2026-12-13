@@ -21,6 +21,7 @@ import { EngineCoach, EvalBar } from "@/components/game/EngineCoach";
 import { GameControls } from "@/components/game/GameControls";
 import { GameLayout } from "@/components/game/GameLayout";
 import { GameResultDialog } from "@/components/game/GameResultDialog";
+import { GameReview } from "@/components/game/GameReview";
 import { OnlineMoveStatus } from "./OnlineMoveStatus";
 import { MobileGameDrawer } from "@/components/game/MobileGameDrawer";
 import { PlayerPanel } from "@/components/game/PlayerPanel";
@@ -31,7 +32,7 @@ import { SettingsDialog } from "@/components/game/SettingsDialog";
 const ONLINE_ASSISTANCE = ASSISTANCE.medium;
 const NO_PINS = {};
 
-type Overlay = "none" | "menu" | "settings" | "details" | "resign";
+type Overlay = "none" | "menu" | "settings" | "details" | "resign" | "review";
 
 export function OnlineGame({ gameId, playerId }: { gameId: string; playerId: string }) {
   const router = useRouter();
@@ -274,8 +275,19 @@ export function OnlineGame({ gameId, playerId }: { gameId: string; playerId: str
           onNewGame={() => router.push(backTo)}
           onHome={() => router.push("/")}
           onDismiss={() => setResultDismissed(true)}
+          onReview={() => {
+            setResultDismissed(true);
+            setOverlay("review");
+          }}
         />
       )}
+
+      <GameReview
+        open={overlay === "review"}
+        onClose={() => setOverlay("none")}
+        history={position.history}
+        players={players}
+      />
 
       {result && resultDismissed && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center p-4">

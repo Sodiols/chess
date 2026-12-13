@@ -69,6 +69,8 @@ export function parseInfo(line: string): (EngineLine & { nodes: number; nps: num
 interface Job {
   fen: string;
   strength: AnalysisStrength;
+  /** Overrides the strength's own search length, e.g. for a fast full-game review. */
+  movetimeMs: number;
   onUpdate: (update: EngineUpdate) => void;
   /** Discarded: nothing more is reported, even the final bestmove. */
   cancelled: boolean;
@@ -111,14 +113,20 @@ export class StockfishClient {
   }
 
   /** Analyses `fen`, replacing any search in progress. Returns a function that discards this request. */
-  analyze(fen: string, strength: AnalysisStrength, onUpdate: (update: EngineUpdate) => void): () => void {
+  analyze(
+    fen: string,
+    strength: AnalysisStrength,
+    onUpdate: (update: EngineUpdate) => void,
+    movetimeMs = STRENGTHS[strength].movetimeMs,
+  ): () => void {
     const job: Job = {
       fen,
       strength,
+      movetimeMs,
       onUpdate,
       cancelled: false,
       lastEmit: 0,
-      update: { fen, lines: [], depth: 0, nodes: 0, nps: 0, timeMs: 0, movetimeMs: STRENGTHS[strength].movetimeMs, done: false },
+      update: { fen, lines: [], depth: 0, nodes: 0, nps: 0, timeMs: 0, movetimeMs, done: false },
     };
     if (this.next) this.next.cancelled = true;
     this.next = job;
@@ -186,7 +194,8 @@ export class StockfishClient {
     if (!job || this.stage !== "ready") return;
     this.next = null;
     this.job = job;
-    const { hashMb, movetimeMs } = STRENGTHS[job.strength];
+    const { hashMb } = STRENGTHS[job.strength];
+    const movetimeMs = job.movetimeMs;
     if (hashMb !== this.hashMb) {
       this.send(`setoption name Hash value ${hashMb}`);
       this.hashMb = hashMb;
