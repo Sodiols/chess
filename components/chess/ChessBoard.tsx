@@ -8,7 +8,6 @@ import type { PinInfo } from "@/lib/chess/analysis";
 import type { MoveRating } from "@/lib/review/classify";
 import type { Rejection } from "@/hooks/useChessGame";
 import { FILES, SQUARES, fileIndex, getBoardTheme, isLightSquare, rankIndex } from "@/constants/board";
-import { PIECE_NAMES } from "@/constants/game";
 import { MoveRatingBadge } from "@/components/game/MoveRatingBadge";
 import { ChessPiece } from "./ChessPiece";
 import { ChessSquare, type SquareMarks } from "./ChessSquare";
@@ -47,6 +46,12 @@ interface ChessBoardProps {
   overlay?: BoardOverlay;
   /** Review badge pinned to the corner of the square the move landed on. */
   moveBadge?: { square: Square; rating: MoveRating; animate?: boolean };
+  /**
+   * The closing flourish: the mated king tips over and the board flashes.
+   * Turn it off where the final position stays on screen and must stay readable,
+   * such as the game review.
+   */
+  endEffects?: boolean;
 }
 
 export interface BoardOverlay {
@@ -71,6 +76,7 @@ export function ChessBoard({
   intro = false,
   overlay,
   moveBadge,
+  endEffects = true,
 }: ChessBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
@@ -242,12 +248,22 @@ export function ChessBoard({
   );
 
   const draggedPiece = drag ? position.pieceAt[drag.from] : undefined;
-  const activePiece = activeSquare ? position.pieceAt[activeSquare] : undefined;
   const lastTo = position.lastMove?.to;
+  const lastFrom = position.lastMove?.from;
   const mated =
     position.result?.kind === "win" && position.result.reason === "checkmate"
       ? (position.result.winner === "w" ? "b" : "w")
       : null;
+
+  // Each new check gives the whole board a short jolt. The flag drops again when
+  // the animation ends, so the next check can replay it. Same "previous props"
+  // pattern as the captured pieces above.
+  const [prevCheckSquare, setPrevCheckSquare] = useState(position.checkSquare);
+  const [jolting, setJolting] = useState(false);
+  if (prevCheckSquare !== position.checkSquare) {
+    setPrevCheckSquare(position.checkSquare);
+    setJolting(settings.animations && position.checkSquare !== null);
+  }
 
   /** Places a piece on its square; the extra half-turn keeps it upright when flipped. */
   const placement = (square: Square) =>
@@ -256,7 +272,14 @@ export function ChessBoard({
   return (
     <div
       ref={cameraRef}
-      className={clsx("relative w-full [container-type:inline-size]", view3d && "board-camera board-3d")}
+      className={clsx(
+        "relative w-full [container-type:inline-size]",
+        view3d && "board-camera board-3d",
+        jolting && "animate-jolt",
+      )}
+      onAnimationEnd={(event) => {
+        if (jolting && event.target === event.currentTarget) setJolting(false);
+      }}
       style={
         {
           "--board-light": theme.light,
@@ -305,11 +328,18 @@ export function ChessBoard({
                       : undefined
                   }
                   focusable={square === focusedSquare}
+                  moveKey={lastFrom && lastTo ? `${lastFrom}${lastTo}` : undefined}
                   onSelect={onSelect}
                   onFocus={setFocusedSquare}
                 />
               ))}
             </div>
+
+            {/* Light and shadow over the squares, under the pieces. */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[3px]">
+              <span className="board-sheen" />
+            </div>
+            <div aria-hidden className="board-vignette" />
 
             <div
               aria-hidden
@@ -322,7 +352,7 @@ export function ChessBoard({
                   className={clsx(
                     "board-piece absolute top-0 left-0 h-[12.5%] w-[12.5%]",
                     settings.animations && "transition-transform ease-[cubic-bezier(0.25,0.85,0.35,1)]",
-                    settings.animations && (piece.color === computerColor ? "duration-[480ms]" : "duration-[220ms]"),
+                    settings.animations && (piece.color === computerColor ? "duration-[560ms]" : "duration-[300ms]"),
                     drag?.from === piece.square && "opacity-25",
                   )}
                   style={{ transform: placement(piece.square) }}
@@ -345,19 +375,13 @@ export function ChessBoard({
                         className={clsx(
                           "size-full origin-[50%_88%]",
                           rejection?.from === piece.square && "animate-shake",
-                          settings.animations && piece.type === "k" && piece.color === mated && "animate-topple",
+                          settings.animations && endEffects && piece.type === "k" && piece.color === mated && "animate-topple",
                         )}
                       >
                         <ChessPiece piece={piece} style={settings.pieceStyle} />
                       </div>
                     </div>
                   </div>
-
-                  {assistance.pieceNames && !drag && piece.square === activeSquare && activePiece && (
-                    <span className="absolute top-full left-1/2 z-10 -mt-[0.7rem] -translate-x-1/2 rounded-full bg-canvas/90 px-2 py-0.5 text-[0.75rem] font-semibold whitespace-nowrap text-ink">
-                      {PIECE_NAMES[activePiece.type]}
-                    </span>
-                  )}
                 </div>
               ))}
 
@@ -367,7 +391,10 @@ export function ChessBoard({
                   className="board-piece absolute top-0 left-0 h-[12.5%] w-[12.5%]"
                   style={{ transform: placement(piece.square) }}
                 >
-                  <div className="board-stand size-full p-[4%]">
+                  <div className="board-stand relative size-full p-[4%]">
+                    {settings.animations && (
+                      <span aria-hidden className="capture-burst absolute inset-0 animate-burst" />
+                    )}
                     <div className="size-full animate-taken" onAnimationEnd={() => setTaken([])}>
                       <ChessPiece piece={piece} style={settings.pieceStyle} />
                     </div>
@@ -375,9 +402,13 @@ export function ChessBoard({
                 </div>
               ))}
             </div>
+            {mated && settings.animations && endEffects && (
+              <span aria-hidden className="mate-flash absolute inset-0 z-10 animate-mate" />
+            )}
             {overlay && <OverlayLayer overlay={overlay} lift={view3d} />}
             {moveBadge && (
               <span
+                key={`${moveBadge.square}-${moveBadge.rating}`}
                 aria-hidden
                 className="pointer-events-none absolute z-20 h-[12.5%] w-[12.5%]"
                 style={{
@@ -492,6 +523,7 @@ const EMPTY_MARKS: SquareMarks = {
   pinned: false,
   dragTarget: false,
   rejected: false,
+  landed: false,
 };
 
 function clamp(value: number): number {
@@ -545,7 +577,9 @@ function buildMarks(input: MarkInput): Partial<Record<Square, SquareMarks>> {
   const last = position.lastMove;
   if (last) {
     mark(last.from).lastMove = true;
-    mark(last.to).lastMove = true;
+    const arrived = mark(last.to);
+    arrived.lastMove = true;
+    arrived.landed = true;
   }
 
   if (position.checkSquare) mark(position.checkSquare).check = true;

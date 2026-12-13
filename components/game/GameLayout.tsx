@@ -48,7 +48,12 @@ export function GameLayout({
 
           {/* Width is bounded by the remaining viewport height (players, status,
               controls and the 3D rim's extra depth), so the board and controls fit. */}
-          <div className="mx-auto w-full max-w-[min(100%,max(20rem,calc(100svh-17rem)))] lg:max-w-[min(48rem,calc(100dvh-11rem))]">
+          <div className="relative mx-auto w-full max-w-[min(100%,max(20rem,calc(100svh-17rem)))] lg:max-w-[min(48rem,calc(100dvh-11rem))]">
+            {/* A warm light behind the board lifts it off the page. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(214,171,98,0.18),transparent)] blur-2xl"
+            />
             {board}
           </div>
 

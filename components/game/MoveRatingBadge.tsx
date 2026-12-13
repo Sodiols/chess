@@ -32,7 +32,7 @@ export function MoveRatingBadge({ rating, size = "sm", shine = false, className 
       )}
     >
       {meta.icon === "book" ? (
-        <BookIcon className={size === "sm" ? "size-2.5" : "size-3 sm:size-3.5"} />
+        <BookIcon className={size === "sm" ? "size-3" : "size-3.5 sm:size-4"} />
       ) : (
         meta.glyph
       )}
@@ -40,21 +40,13 @@ export function MoveRatingBadge({ rating, size = "sm", shine = false, className 
   );
 }
 
-/** A closed book, so a book move reads at a glance without a letter. */
+/** An open book, so a book move reads at a glance without a letter. */
 function BookIcon({ className }: { className?: string }) {
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={className}>
+      {/* Left page, then the right page: two solid leaves with a thin spine gap. */}
+      <path d="M10.9 6.1C8.75 4.75 6.05 4.5 3.4 5.1a.75.75 0 0 0-.6.73v12.2a.75.75 0 0 0 .95.72c2.4-.55 4.8-.25 6.75 1.12l.4.27V6.1Z" />
+      <path d="M13.1 6.1c2.15-1.35 4.85-1.6 7.5-1a.75.75 0 0 1 .6.73v12.2a.75.75 0 0 1-.95.72c-2.4-.55-4.8-.25-6.75 1.12l-.4.27V6.1Z" />
     </svg>
   );
 }

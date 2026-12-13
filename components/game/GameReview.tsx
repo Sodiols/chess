@@ -70,6 +70,7 @@ export function GameReview({ history, players, orientation, onClose }: GameRevie
       onSelect={() => {}}
       onMove={() => {}}
       onClearSelection={() => {}}
+      endEffects={false}
       moveBadge={
         current ? { square: current.to, rating: current.rating, animate: current.rating === "brilliant" } : undefined
       }
@@ -112,7 +113,10 @@ export function GameReview({ history, players, orientation, onClose }: GameRevie
           </p>
         ) : review ? (
           <>
-            <section aria-label="Accuracy" className="rounded-md bg-canvas/60 p-3">
+            <section
+              aria-label="Accuracy"
+              className="rounded-md bg-gradient-to-br from-accent/15 via-surface to-surface p-3 ring-1 ring-accent/25"
+            >
               <div className="grid grid-cols-2 gap-3">
                 {(["w", "b"] as const).map((color) => (
                   <div key={color} className={color === "b" ? "text-right" : undefined}>

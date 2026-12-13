@@ -24,6 +24,8 @@ export interface SquareMarks {
   pinned: boolean;
   dragTarget: boolean;
   rejected: boolean;
+  /** The square a piece just landed on; drives the landing ring. */
+  landed: boolean;
 }
 
 interface ChessSquareProps {
@@ -36,6 +38,8 @@ interface ChessSquareProps {
   fileLabel?: string;
   rankLabel?: string;
   focusable: boolean;
+  /** Changes on every move, so the landing ring replays on the new square. */
+  moveKey?: string;
   onSelect: (square: Square) => void;
   onFocus: (square: Square) => void;
 }
@@ -49,6 +53,7 @@ export const ChessSquare = memo(function ChessSquare({
   fileLabel,
   rankLabel,
   focusable,
+  moveKey,
   onSelect,
   onFocus,
 }: ChessSquareProps) {
@@ -85,8 +90,14 @@ export const ChessSquare = memo(function ChessSquare({
         marks.pinned && "outline-2 outline-dashed outline-[rgba(226,181,105,0.9)]",
       )}
     >
+      {marks.landed && moveKey && (
+        <span key={moveKey} aria-hidden className="pointer-events-none absolute inset-0 animate-impact" />
+      )}
       {marks.check && (
-        <span aria-hidden className="absolute inset-0 animate-check" style={{ background: checkMark(checkEmphasis) }} />
+        <>
+          <span aria-hidden className="absolute inset-0 animate-check" style={{ background: checkMark(checkEmphasis) }} />
+          <span aria-hidden className="pointer-events-none absolute inset-0 animate-check-ring" />
+        </>
       )}
       {wash && <span aria-hidden className="absolute inset-0" style={{ backgroundColor: wash }} />}
       {marks.lastMove && (
