@@ -154,9 +154,8 @@ export function ChessGame({
     </div>
   );
 
-  return (
-    <>
-      <GameLayout
+  const layout = (
+    <GameLayout
         title={
           config.analysis
             ? "Analysis board"
@@ -187,7 +186,22 @@ export function ChessGame({
         history={position.history}
         showMoveHistory={settings.showMoveHistory}
         coach={secret.coach && <EngineCoach {...secret.coach} />}
-      />
+    />
+  );
+
+  return (
+    <>
+      {/* The review takes over the game's own board instead of opening a dialog. */}
+      {overlay === "review" ? (
+        <GameReview
+          history={position.history}
+          players={config.players}
+          orientation={game.orientation}
+          onClose={() => setOverlay("none")}
+        />
+      ) : (
+        layout
+      )}
 
       {!config.analysis && <BroadcastGame kind={config.bot ? "computer" : "local"} white={config.players.w} black={config.players.b}
         history={position.history} clock={clock} result={result} />}
@@ -301,16 +315,9 @@ export function ChessGame({
         />
       )}
 
-      <GameReview
-        open={overlay === "review"}
-        onClose={() => setOverlay("none")}
-        history={position.history}
-        players={config.players}
-      />
-
       {/* Dismissing the result lets both players study the final position; this
           brings it back. */}
-      {result && resultDismissed && (
+      {result && resultDismissed && overlay !== "review" && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center p-4">
           <Button
             size="sm"

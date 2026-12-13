@@ -104,9 +104,8 @@ export function OnlineGame({ gameId, playerId }: { gameId: string; playerId: str
     />
   );
 
-  return (
-    <>
-      <GameLayout
+  const layout = (
+    <GameLayout
         title={`${game.ranked ? "Ranked" : "Casual"} ${game.origin === "room" ? "private" : "online"} match`}
         subtitle={formatTimeControl(game.initial_ms, game.increment_ms)}
         top={panel(opposite(bottomColor))}
@@ -161,7 +160,22 @@ export function OnlineGame({ gameId, playerId }: { gameId: string; playerId: str
         history={position.history}
         showMoveHistory={settings.showMoveHistory}
         coach={secret.coach && <EngineCoach {...secret.coach} />}
-      />
+    />
+  );
+
+  return (
+    <>
+      {/* The review takes over the game's own board instead of opening a dialog. */}
+      {overlay === "review" ? (
+        <GameReview
+          history={position.history}
+          players={players}
+          orientation={online.orientation}
+          onClose={() => setOverlay("none")}
+        />
+      ) : (
+        layout
+      )}
 
       {game.room_id && !result && <RoomSpectatorControl gameId={gameId} />}
 
@@ -282,14 +296,7 @@ export function OnlineGame({ gameId, playerId }: { gameId: string; playerId: str
         />
       )}
 
-      <GameReview
-        open={overlay === "review"}
-        onClose={() => setOverlay("none")}
-        history={position.history}
-        players={players}
-      />
-
-      {result && resultDismissed && (
+      {result && resultDismissed && overlay !== "review" && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center p-4">
           <Button
             size="sm"

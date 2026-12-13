@@ -16,6 +16,8 @@ export interface RatingStyle {
   label: string;
   /** The short mark drawn inside the round badge. */
   glyph: string;
+  /** Drawn instead of the glyph, e.g. a book for book moves. */
+  icon?: "book";
   /** Badge colours; also used in the summary. */
   badge: string;
   /** Text colour for the label next to the badge. */
@@ -28,7 +30,7 @@ export const RATINGS: Record<MoveRating, RatingStyle> = {
   best: { label: "Best", glyph: "★", badge: "bg-[#5fbf5a] text-[#11240f] border-white/40", text: "text-[#8fd88a]" },
   excellent: { label: "Excellent", glyph: "✓", badge: "bg-[#3e9a59] text-white border-white/30", text: "text-[#8fc9a3]" },
   good: { label: "Good", glyph: "✓", badge: "bg-[#5a6b52] text-white border-white/25", text: "text-[#b3c4a8]" },
-  book: { label: "Book move", glyph: "B", badge: "bg-[#8a6a45] text-white border-white/30", text: "text-[#c9a877]" },
+  book: { label: "Book move", glyph: "B", icon: "book", badge: "bg-[#8a6a45] text-white border-white/30", text: "text-[#c9a877]" },
   inaccuracy: { label: "Inaccuracy", glyph: "?!", badge: "bg-[#d8b23c] text-[#2a2103] border-white/40", text: "text-[#e8c86a]" },
   mistake: { label: "Mistake", glyph: "?", badge: "bg-[#d98a34] text-[#2a1603] border-white/40", text: "text-[#f0a75c]" },
   blunder: { label: "Blunder", glyph: "??", badge: "bg-[#d45b4f] text-white border-white/40", text: "text-[#f08a80]" },
