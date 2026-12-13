@@ -18,9 +18,13 @@ const PAGES: { path: string; priority: number }[] = [
   { path: "/login", priority: 0.4 },
 ];
 
+/** Bumped by hand when the public pages change, so crawlers see a real date. */
+const LAST_UPDATED = new Date("2026-12-12");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return PAGES.map(({ path, priority }) => ({
     url: `${SITE_URL}${path === "/" ? "" : path}`,
+    lastModified: LAST_UPDATED,
     changeFrequency: "monthly",
     priority,
   }));
