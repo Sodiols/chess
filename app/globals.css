@@ -45,9 +45,7 @@
   --animate-count-pop: count-pop 0.45s var(--ease-out-expo) both;
   --animate-aurora: aurora 22s ease-in-out infinite alternate;
   --animate-sheen: sheen 8s ease-in-out infinite;
-  --animate-float: float 7s ease-in-out infinite;
   --animate-glow: glow 4.5s ease-in-out infinite;
-  --animate-badge-drop: badge-drop 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Slow light that drifts across the arena behind the hero. */
@@ -83,12 +81,6 @@
   }
 }
 
-@keyframes float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
 @keyframes glow {
   0%,
   100% {
@@ -96,14 +88,6 @@
   }
   50% {
     opacity: 0.95;
-  }
-}
-
-/* A review badge lands on its square instead of popping in place. */
-@keyframes badge-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-45%) scale(0.3);
   }
 }
 
